@@ -103,6 +103,11 @@ module WhatsappSdk
         @templates ||= WhatsappSdk::Api::Templates.new(self)
       end
 
+      # @return [Api::Oauth] OAuth operations, such as exchanging an Embedded Signup token code.
+      def oauth
+        @oauth ||= WhatsappSdk::Api::Oauth.new(self)
+      end
+
       # @param raw_response [Boolean] Return the HTTP response without JSON parsing or HTTP error raising.
       # @return [Hash, Array, nil, Api::Responses::RawResponse, Faraday::Response] Parsed JSON; with raw_response, a
       #   RawResponse when the client was built with sdk_raw_response: true, otherwise the deprecated
