@@ -321,15 +321,19 @@ Exchange the token code returned by Embedded Signup for a business token (a busi
 access token):
 
 ```ruby
-token = client.oauth.exchange_token_code(app_id: APP_ID, app_secret: APP_SECRET, code: CODE)
+# No access token is needed for the exchange; it is how you get the business token.
+oauth_client = WhatsappSdk::Api::Client.new(nil)
+token = oauth_client.oauth.exchange_token_code(app_id: APP_ID, app_secret: APP_SECRET, code: CODE)
 token.access_token # the business token
 token.expires_in   # seconds until it expires, or nil when Graph does not return it
 
 business_client = WhatsappSdk::Api::Client.new(token.access_token)
 ```
 
-This sends `GET /oauth/access_token` with `client_id`, `client_secret` and `code`. Keep the app secret on your
-server, and store the business token securely. See
+This sends `GET /oauth/access_token` with `client_id`, `client_secret` and `code`. The request never carries an
+`Authorization` header, even on a client configured with a token, and it is not written to the client's logger, so
+the app secret, code and business token stay out of the SDK's logs (middleware you add yourself still sees the
+request). Keep the app secret on your server, and store the business token securely. See
 [Meta's Embedded Signup onboarding guide](https://developers.facebook.com/docs/whatsapp/embedded-signup/onboarding-customers-as-a-solution-partner).
 
 ### Onboard a phone number

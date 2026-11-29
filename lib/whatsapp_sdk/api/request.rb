@@ -14,7 +14,11 @@ module WhatsappSdk
       end
 
       def send_request(endpoint: nil, full_url: nil, http_method: "post", params: {}, headers: {}, multipart: false,
-                       raw_response: false)
+                       raw_response: false, authorization: true, logging: true)
+        options = {}
+        options[:raw_response] = true if raw_response
+        options[:authorization] = false unless authorization
+        options[:logging] = false unless logging
         @client.send_request(
           http_method: http_method,
           full_url: full_url,
@@ -22,7 +26,7 @@ module WhatsappSdk
           params: params,
           headers: headers,
           multipart: multipart,
-          **(raw_response ? { raw_response: true } : {})
+          **options
         )
       end
     end

@@ -13,6 +13,18 @@ module WhatsappSdk
         'v2.6', 'v2.5', 'v2.4', 'v2.3', 'v2.2', 'v2.1'
       ].freeze
       LOGGER_OPTION_KEYS = %i[headers bodies errors log_level formatter].freeze
+      SKIP_LOGGING_CONTEXT_KEY = :whatsapp_sdk_skip_logging
+
+      # Faraday's logger, skipped for requests marked with SKIP_LOGGING_CONTEXT_KEY, such as ones carrying an app
+      # secret in the URL. It logs everything else exactly like Faraday::Response::Logger.
+      # @api private
+      class RequestLogger < ::Faraday::Response::Logger
+        def call(env)
+          return @app.call(env) if env.request.context&.[](SKIP_LOGGING_CONTEXT_KEY)
+
+          super
+        end
+      end
 
       # @param access_token [String, nil] Token used by this client.
       # @param api_version [String] Graph API version.
@@ -109,16 +121,22 @@ module WhatsappSdk
       end
 
       # @param raw_response [Boolean] Return the HTTP response without JSON parsing or HTTP error raising.
+      # @param authorization [Boolean] Send the client's bearer token. Pass false for requests that must not carry
+      #   it, such as token exchanges.
+      # @param logging [Boolean] Log the request with the client's logger. Pass false for requests whose URL or
+      #   response holds secrets.
       # @return [Hash, Array, nil, Api::Responses::RawResponse, Faraday::Response] Parsed JSON; with raw_response, a
       #   RawResponse when the client was built with sdk_raw_response: true, otherwise the deprecated
       #   Faraday::Response.
       # @raise [Api::Responses::HttpResponseError] For HTTP or Graph errors in the default parsed mode.
       def send_request(endpoint: "", full_url: nil, http_method: "post", params: {}, headers: {}, multipart: false,
-                       raw_response: false)
+                       raw_response: false, authorization: true, logging: true)
         url = request_url(full_url || "#{ApiConfiguration::API_URL}/#{@api_version}/", endpoint)
 
         response = connection_for(url, multipart).public_send(http_method, url.to_s, request_params(params, headers),
-                                                              headers)
+                                                              headers) do |request|
+          restrict_request(request, authorization: authorization, logging: logging)
+        end
 
         return raw_response_for(response) if raw_response
 
@@ -165,6 +183,15 @@ module WhatsappSdk
       end
 
       private
+
+      # Per-request opt-outs on the shared connection: drop the bearer header and/or mark the request for
+      # RequestLogger to skip.
+      def restrict_request(request, authorization:, logging:)
+        request.headers.delete('Authorization') unless authorization
+        return if logging
+
+        request.options.context = (request.options.context || {}).merge(SKIP_LOGGING_CONTEXT_KEY => true)
+      end
 
       def raw_response_for(response)
         return response unless @sdk_raw_response
@@ -216,7 +243,7 @@ module WhatsappSdk
           @middleware&.call(client)
           client.adapter(@adapter || ::Faraday.default_adapter)
           client.headers['Authorization'] = "Bearer #{@access_token}" unless @access_token.nil?
-          client.response(:logger, @logger, @logger_options) unless @logger.nil?
+          client.use(RequestLogger, @logger, @logger_options) unless @logger.nil?
         end
       end
 

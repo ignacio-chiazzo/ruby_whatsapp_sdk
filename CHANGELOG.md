@@ -1,6 +1,6 @@
 # Unreleased
 - Add the `sdk_raw_response` client and configuration option: `raw_response: true` then returns an SDK-owned `Responses::RawResponse` (`status`, `headers`, `body`, `success?`) instead of `Faraday::Response`. Returning `Faraday::Response` from `raw_response: true` is deprecated; the SDK-owned response becomes the default in the next major release, where `sdk_raw_response` stays accepted (`true` becomes a no-op). @KainanP [219](https://github.com/ignacio-chiazzo/ruby_whatsapp_sdk/pull/219)
-- Add `client.oauth.exchange_token_code` to exchange an Embedded Signup token code for a business token. @KainanP [221](https://github.com/ignacio-chiazzo/ruby_whatsapp_sdk/pull/221)
+- Add `client.oauth.exchange_token_code` to exchange an Embedded Signup token code for a business token. The exchange sends no Authorization header and is not logged. @KainanP [221](https://github.com/ignacio-chiazzo/ruby_whatsapp_sdk/pull/221)
 
 # v 2.0.0
 - Add support for v26.0 and v27.0 API. @dominikklein [213](https://github.com/ignacio-chiazzo/ruby_whatsapp_sdk/pull/213)

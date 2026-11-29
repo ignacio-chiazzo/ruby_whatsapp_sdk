@@ -10,6 +10,8 @@ module WhatsappSdk
     class Oauth < Request
       # Exchange the token code returned by Embedded Signup for a business integration system user access token
       # ("business token"). Sends `GET /oauth/access_token` with `client_id`, `client_secret` and `code`.
+      # The request carries no Authorization header, even when the client has an access token, and is not written
+      # to the client's logger, so the app secret, code and business token stay out of the SDK's logs.
       #
       # @param app_id [String, Integer] Your Meta app ID, sent as `client_id`.
       # @param app_secret [String] Your Meta app secret, sent as `client_secret`.
@@ -20,7 +22,9 @@ module WhatsappSdk
         response = send_request(
           http_method: "get",
           endpoint: "oauth/access_token",
-          params: { client_id: app_id, client_secret: app_secret, code: code }
+          params: { client_id: app_id, client_secret: app_secret, code: code },
+          authorization: false,
+          logging: false
         )
 
         Responses::AccessTokenResponse.from_hash(response)
