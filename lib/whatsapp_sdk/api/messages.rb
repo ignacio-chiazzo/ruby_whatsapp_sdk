@@ -538,7 +538,10 @@ module WhatsappSdk
         params
       end
 
-      # Country code, optional parent marker, then up to 128 alphanumerics. Anything else stays in `to`.
+      # Meta's documented BSUID format: ISO 3166 alpha-2 country code, a period, then up to 128
+      # alphanumerics (US.13491208655302741918). Parent BSUIDs add ENT. (US.ENT.11815799212886844830).
+      # https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/
+      # Anything else stays in `to`.
       BSUID_FORMAT = /\A[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}\z/
 
       def bsuid?(value)
