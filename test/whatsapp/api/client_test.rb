@@ -243,7 +243,7 @@ module WhatsappSdk
         logged_string = logger_io.string
         middleware_handlers = faraday_middlewares(client)
 
-        assert_includes(middleware_handlers, Faraday::Response::Logger)
+        assert_includes(middleware_handlers, Client::RequestLogger)
         assert_match_logger_output!(logged_string)
         assert_match(/INFO -- :? ?response: /, logged_string)
       end
@@ -268,7 +268,7 @@ module WhatsappSdk
       def test_should_not_log_when_logger_not_configured
         # Validates whether the logger was configured into faraday or not
         middleware_handlers = faraday_middlewares(@client)
-        refute_includes(middleware_handlers, Faraday::Response::Logger)
+        refute_includes(middleware_handlers, Client::RequestLogger)
       end
 
       def test_media
