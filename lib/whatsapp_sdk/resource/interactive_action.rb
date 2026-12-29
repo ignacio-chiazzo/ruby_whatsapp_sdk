@@ -6,8 +6,10 @@ module WhatsappSdk
       module Type
         LIST_MESSAGE = "list_message"
         REPLY_BUTTON = "reply_button"
+        SINGLE_PRODUCT_MESSAGE = "product"
+        MULTI_PRODUCT_MESSAGE = "product_list"
 
-        TYPES = [LIST_MESSAGE, REPLY_BUTTON].freeze
+        TYPES = [LIST_MESSAGE, REPLY_BUTTON, SINGLE_PRODUCT_MESSAGE, MULTI_PRODUCT_MESSAGE].freeze
 
         def valid?(type)
           TYPES.include?(type)
@@ -34,8 +36,15 @@ module WhatsappSdk
       # @returns sections [Array<InteractiveActionSection>] .
       attr_accessor :sections
 
-      # TODO: attr_accessor :catalog_id
-      # TODO: attr_accessor :product_retailer_id
+      # Returns the catalog id of the Action. For product and product_list types, it is required.
+      #
+      # @returns catalog_id [String] .
+      attr_accessor :catalog_id
+
+      # Returns the product retailer id of the Action. For product type, it is required.
+      #
+      # @returns product_retailer_id [String] .
+      attr_accessor :product_retailer_id
 
       def add_reply_button(reply_button)
         @buttons << reply_button
@@ -51,11 +60,13 @@ module WhatsappSdk
       LIST_SECTIONS_MINIMUM = 1
       LIST_SECTIONS_MAXIMUM = 10
 
-      def initialize(type:, buttons: [], button: "", sections: [])
+      def initialize(type:, buttons: [], button: "", sections: [], catalog_id: nil, product_retailer_id: nil)
         @type = type
         @buttons = buttons
         @button = button
         @sections = sections
+        @catalog_id = catalog_id
+        @product_retailer_id = product_retailer_id
       end
 
       def to_json
@@ -65,6 +76,10 @@ module WhatsappSdk
           json = { button: button, sections: sections.map(&:to_json) }
         when "reply_button"
           json = { buttons: buttons.map(&:to_json) }
+        when "product"
+          json = { catalog_id: catalog_id, product_retailer_id: product_retailer_id }
+        when "product_list"
+          json = { catalog_id: catalog_id, sections: sections.map(&:to_json) }
         end
 
         json
