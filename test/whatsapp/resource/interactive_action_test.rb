@@ -118,6 +118,46 @@ module WhatsappSdk
           interactive_action.to_json
         )
       end
+
+      def test_to_json_single_product
+        interactive_action = InteractiveAction.new(
+          type: InteractiveAction::Type::SINGLE_PRODUCT_MESSAGE,
+          catalog_id: "catalog_1",
+          product_retailer_id: "product_1"
+        )
+
+        assert_equal(
+          { catalog_id: "catalog_1", product_retailer_id: "product_1" },
+          interactive_action.to_json
+        )
+      end
+
+      def test_to_json_product_list
+        interactive_action = InteractiveAction.new(
+          type: InteractiveAction::Type::MULTI_PRODUCT_MESSAGE,
+          catalog_id: "catalog_1"
+        )
+        section = InteractiveActionSection.new(title: "I am the section title")
+        section.add_product_item("product_1")
+        section.add_product_item("product_2")
+        interactive_action.add_section(section)
+
+        assert_equal(
+          {
+            catalog_id: "catalog_1",
+            sections: [
+              {
+                title: "I am the section title",
+                product_items: [
+                  { product_retailer_id: "product_1" },
+                  { product_retailer_id: "product_2" }
+                ]
+              }
+            ]
+          },
+          interactive_action.to_json
+        )
+      end
     end
   end
 end

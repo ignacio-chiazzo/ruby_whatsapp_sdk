@@ -35,7 +35,7 @@ Send stickers, messages, audio, videos, locations, react and reply to messages o
 - **Send Messages**: Text, images, audio, video, documents, stickers, locations, and contacts.
 - **React & Reply**: React to messages with emojis and reply to specific messages.
 - **Message Templates**: Send pre-approved message templates for notifications.
-- **Interactive Messages**: List messages and reply buttons.
+- **Interactive Messages**: List messages, reply buttons, single product and product list messages.
 - **Media Management**: Upload, download, and delete media files.
 - **Phone Numbers**: Register, deregister, and query phone numbers.
 - **Business Profile**: Get and update business profile details.
@@ -591,6 +591,55 @@ client.messages.send_interactive_reply_buttons(
   interactive_json: {...}
 )
 ```
+
+<details>
+<summary>Single Product and Product List examples</summary>
+
+```ruby
+# Share one product from a catalog
+interactive_action = WhatsappSdk::Resource::InteractiveAction.new(
+  type: "product",
+  catalog_id: CATALOG_ID,
+  product_retailer_id: PRODUCT_RETAILER_ID
+)
+
+interactive_product = WhatsappSdk::Resource::Interactive.new(
+  type: "product",
+  body: WhatsappSdk::Resource::InteractiveBody.new(text: "Check out this product!"),
+  footer: WhatsappSdk::Resource::InteractiveFooter.new(text: "I am the footer!"),
+  action: interactive_action
+)
+
+client.messages.send_interactive_message(
+  sender_id: SENDER_ID, recipient_number: RECIPIENT_NUMBER,
+  interactive: interactive_product
+)
+
+# Share a list of products, grouped in sections
+interactive_action = WhatsappSdk::Resource::InteractiveAction.new(
+  type: "product_list",
+  catalog_id: CATALOG_ID
+)
+interactive_section = WhatsappSdk::Resource::InteractiveActionSection.new(title: "I am the section title")
+interactive_section.add_product_item(PRODUCT_RETAILER_ID_1)
+interactive_section.add_product_item(PRODUCT_RETAILER_ID_2)
+interactive_action.add_section(interactive_section)
+
+interactive_product_list = WhatsappSdk::Resource::Interactive.new(
+  type: "product_list",
+  header: WhatsappSdk::Resource::InteractiveHeader.new(type: "text", text: "I am the header!"),
+  body: WhatsappSdk::Resource::InteractiveBody.new(text: "Check out these products!"),
+  footer: WhatsappSdk::Resource::InteractiveFooter.new(text: "I am the footer!"),
+  action: interactive_action
+)
+
+client.messages.send_interactive_message(
+  sender_id: SENDER_ID, recipient_number: RECIPIENT_NUMBER,
+  interactive: interactive_product_list
+)
+```
+
+</details>
 
 </details>
 
