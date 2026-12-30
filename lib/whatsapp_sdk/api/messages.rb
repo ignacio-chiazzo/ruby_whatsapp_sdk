@@ -542,7 +542,7 @@ module WhatsappSdk
       # alphanumerics (US.13491208655302741918). Parent BSUIDs add ENT. (US.ENT.11815799212886844830).
       # https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/
       # Anything else stays in `to`.
-      BSUID_FORMAT = /\A[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}\z/
+      BSUID_FORMAT = /\A[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}\z/.freeze
 
       def bsuid?(value)
         value.is_a?(String) && BSUID_FORMAT.match?(value)
